@@ -1,0 +1,13 @@
+{
+  "name": "copilot-usage-today",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tiny local dashboard for today's Copilot debug-log usage.",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
