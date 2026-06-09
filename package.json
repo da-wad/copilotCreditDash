@@ -1,13 +1,24 @@
 {
-  "name": "copilot-usage-today",
+  "name": "copilot-usage",
   "version": "0.1.0",
   "private": true,
-  "description": "Tiny local dashboard for today's Copilot debug-log usage.",
-  "type": "commonjs",
+  "description": "Local dashboard for Copilot debug-log usage by day.",
+  "type": "module",
+  "packageManager": "pnpm@11.5.2",
   "scripts": {
-    "start": "node server.js"
+    "start": "tsx src/server.ts",
+    "check": "tsc --noEmit"
   },
   "engines": {
     "node": ">=18"
+  },
+  "dependencies": {
+    "fastify": "^5.8.5",
+    "htmx.org": "^2.0.10"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.29",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
   }
 }
