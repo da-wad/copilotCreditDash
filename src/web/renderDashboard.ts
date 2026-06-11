@@ -1,4 +1,4 @@
-import { addDays, fillDateRange, isDateKey } from '../usage/dates.js';
+import { addDays, isDateKey } from '../usage/dates.js';
 import { emptyDailyUsage } from '../usage/totals.js';
 import type { DailyUsage, UsageReport } from '../usage/types.js';
 import { config } from '../config.js';
@@ -27,10 +27,29 @@ function dailyUsageFor(report: UsageReport, dateKey: string): DailyUsage {
   return daysByKey(report).get(dateKey) || emptyDailyUsage(dateKey);
 }
 
-function chartDays(report: UsageReport, selectedDateKey: string): DailyUsage[] {
+function weekStartFor(dateKey: string): string {
+  return addDays(dateKey, -new Date(`${dateKey}T00:00:00`).getDay());
+}
+
+function chartWeeks(report: UsageReport, selectedDateKey: string): DailyUsage[][] {
   const dayMap = daysByKey(report);
-  const dateKeys = fillDateRange([...dayMap.keys(), report.todayKey, selectedDateKey]);
-  return dateKeys.map((dateKey) => dayMap.get(dateKey) || emptyDailyUsage(dateKey));
+  const currentWeekStart = weekStartFor(report.todayKey);
+  const includedDateKeys = [...dayMap.keys(), report.todayKey, selectedDateKey]
+    .filter(isDateKey)
+    .filter((dateKey) => dateKey <= report.todayKey);
+  const firstWeekStart = includedDateKeys.map(weekStartFor).sort()[0] || currentWeekStart;
+  const weeks: DailyUsage[][] = [];
+
+  for (let weekStart = currentWeekStart; weekStart >= firstWeekStart; weekStart = addDays(weekStart, -7)) {
+    const week = Array.from({ length: 7 }, (_, offset) => {
+      const dateKey = addDays(weekStart, offset);
+      return dateKey <= report.todayKey ? dayMap.get(dateKey) || emptyDailyUsage(dateKey) : emptyDailyUsage(dateKey);
+    });
+
+    weeks.push(week);
+  }
+
+  return weeks;
 }
 
 function dayHref(dateKey: string): string {
@@ -98,34 +117,23 @@ function renderCreditHero(day: DailyUsage): string {
     </article>`;
 }
 
-function renderTodayAside(report: UsageReport, selectedDateKey: string): string {
-  if (selectedDateKey === report.todayKey) {
-    return '';
-  }
-
-  const today = dailyUsageFor(report, report.todayKey);
-  return `
-    <aside class="today-aside" aria-label="Today">
-      <div class="aside-label">Today</div>
-      <div class="aside-date">${escapeHtml(displayDate(report.todayKey))}</div>
-      <div class="aside-grid">
-        <span>${escapeHtml(formatCredits(today.credits))} credits</span>
-        <span>${escapeHtml(formatWhole(today.requests))} requests</span>
-      </div>
-    </aside>`;
-}
-
 function renderChart(report: UsageReport, selectedDateKey: string): string {
-  const days = chartDays(report, selectedDateKey);
+  const weeks = chartWeeks(report, selectedDateKey);
+  const days = weeks.flat();
   const maxCredits = Math.max(0, ...days.map((day) => day.credits));
   const useCredits = maxCredits > 0;
   const maxValue = useCredits ? maxCredits : Math.max(0, ...days.map(totalTokens));
   const metricLabel = useCredits ? 'credits' : 'tokens';
+  const dayHeader = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+    .map((dayName) => `<span>${escapeHtml(dayName)}</span>`)
+    .join('');
 
-  const bars = days
-    .map((day) => {
+  const weekRows = weeks
+    .map((week) => {
+      const weekLabel = `Week of ${displayDate(week[0].dateKey)} through ${displayDate(week[6].dateKey)}`;
+      const bars = week.map((day) => {
       const value = useCredits ? day.credits : totalTokens(day);
-      const height = maxValue > 0 ? Math.max(4, Math.round((value / maxValue) * 100)) : 0;
+      const height = maxValue > 0 && value > 0 ? Math.max(4, Math.round((value / maxValue) * 100)) : 0;
       const isSelected = day.dateKey === selectedDateKey;
       const isToday = day.dateKey === report.todayKey;
       const href = dayHref(day.dateKey);
@@ -147,6 +155,9 @@ function renderChart(report: UsageReport, selectedDateKey: string): string {
           <span class="bar-date">${escapeHtml(shortDate(day.dateKey))}</span>
           <span class="bar-value">${escapeHtml(useCredits ? formatCredits(day.credits) : formatWhole(totalTokens(day)))}</span>
         </a>`;
+      }).join('');
+
+      return `<div class="chart-week" role="group" aria-label="${attribute(weekLabel)}">${bars}</div>`;
     })
     .join('');
 
@@ -155,11 +166,11 @@ function renderChart(report: UsageReport, selectedDateKey: string): string {
       <div class="section-heading">
         <div>
           <h2 id="history-title">Daily History</h2>
-          <p>Bar height follows ${escapeHtml(metricLabel)} across the log data currently available.</p>
+          <p>Sunday-Saturday weeks; bar height follows ${escapeHtml(metricLabel)}.</p>
         </div>
       </div>
       <div class="chart" role="list">
-        ${bars || '<p class="empty">No usage records found in the current logs.</p>'}
+        ${weekRows ? `<div class="chart-week-header" aria-hidden="true">${dayHeader}</div>${weekRows}` : '<p class="empty">No usage records found in the current logs.</p>'}
       </div>
     </section>`;
 }
@@ -187,6 +198,11 @@ export function renderDashboard({ report, selectedDateKey, refreshMs }: Dashboar
   const refreshUrl = `/dashboard?day=${encodeURIComponent(selectedDateKey)}`;
   const previousHref = dayHref(addDays(selectedDateKey, -1));
   const nextHref = dayHref(addDays(selectedDateKey, 1));
+  const todayHref = dayHref(report.todayKey);
+  const datePickerClass = selectedIsToday ? 'date-picker' : 'date-picker has-today-link';
+  const jumpToToday = selectedIsToday
+    ? ''
+    : `<a class="today-link" href="${attribute(todayHref)}" aria-label="Jump to today" hx-get="${attribute(todayHref)}" hx-select="#dashboard" hx-target="#dashboard" hx-swap="outerHTML" hx-push-url="true">Jump to today</a>`;
 
   return `
     <main id="dashboard"
@@ -198,7 +214,7 @@ export function renderDashboard({ report, selectedDateKey, refreshMs }: Dashboar
           <p class="eyebrow">${selectedIsToday ? 'Today' : 'Selected Day'}</p>
           <h1>${escapeHtml(displayDate(selectedDateKey))}</h1>
         </div>
-        <form class="date-picker"
+          <form class="${attribute(datePickerClass)}"
               action="/"
               method="get"
               hx-get="/"
@@ -208,8 +224,8 @@ export function renderDashboard({ report, selectedDateKey, refreshMs }: Dashboar
               hx-push-url="true">
           <a class="icon-link" href="${attribute(previousHref)}" aria-label="Previous day" hx-get="${attribute(previousHref)}" hx-select="#dashboard" hx-target="#dashboard" hx-swap="outerHTML" hx-push-url="true">‹</a>
           <input type="date" name="day" value="${attribute(selectedDateKey)}">
-          <button type="submit">Show</button>
           <a class="icon-link" href="${attribute(nextHref)}" aria-label="Next day" hx-get="${attribute(nextHref)}" hx-select="#dashboard" hx-target="#dashboard" hx-swap="outerHTML" hx-push-url="true">›</a>
+          ${jumpToToday}
         </form>
       </header>
 
@@ -223,7 +239,6 @@ export function renderDashboard({ report, selectedDateKey, refreshMs }: Dashboar
             ${renderStat('Cache Hit', formatPercent(cacheHitRatio(selectedDay)), 'cache')}
           </div>
         </div>
-        ${renderTodayAside(report, selectedDateKey)}
       </section>
 
       ${renderChart(report, selectedDateKey)}

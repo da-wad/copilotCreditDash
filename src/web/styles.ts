@@ -12,6 +12,10 @@ export const styles = `
   --amber: #fcd34d;
   --violet: #c4b5fd;
   --red: #fca5a5;
+  --page-x: clamp(12px, 3.2vw, 32px);
+  --page-y: clamp(16px, 5vw, 42px);
+  --gap: clamp(12px, 2.4vw, 24px);
+  --card-pad: clamp(14px, 2.5vw, 24px);
 }
 
 * {
@@ -28,13 +32,13 @@ body {
 }
 
 main {
-  width: min(1180px, calc(100vw - 32px));
+  width: min(1180px, calc(100vw - var(--page-x) - var(--page-x)));
   min-height: 100vh;
   margin: 0 auto;
   display: grid;
   align-content: center;
-  gap: 24px;
-  padding: 42px 0;
+  gap: var(--gap);
+  padding: var(--page-y) 0;
 }
 
 .topbar,
@@ -43,20 +47,19 @@ main {
   display: flex;
   align-items: end;
   justify-content: space-between;
-  gap: 18px;
+  gap: clamp(10px, 2.4vw, 18px);
 }
 
 .topbar {
   border-bottom: 1px solid var(--line);
-  padding-bottom: 18px;
+  padding-bottom: clamp(10px, 2.2vw, 18px);
 }
 
 .eyebrow,
-.stat-label,
-.aside-label {
+.stat-label {
   margin: 0 0 8px;
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 760;
   text-transform: uppercase;
 }
@@ -68,32 +71,36 @@ p {
 }
 
 h1 {
-  font-size: clamp(2.2rem, 6vw, 5rem);
-  line-height: 0.95;
+  font-size: clamp(1.65rem, 8vw, 4.75rem);
+  line-height: 1;
   font-weight: 820;
 }
 
 h2 {
-  font-size: 1.1rem;
+  font-size: 1rem;
 }
 
 .section-heading p,
-.diagnostics,
-.aside-date {
+.diagnostics {
   color: var(--muted);
 }
 
 .date-picker {
   display: grid;
-  grid-template-columns: 38px minmax(150px, 1fr) auto 38px;
-  gap: 8px;
+  grid-template-columns: 34px minmax(128px, 1fr) 34px;
+  gap: 6px;
   align-items: center;
+}
+
+.date-picker.has-today-link {
+  grid-template-columns: 34px minmax(128px, 1fr) 34px auto;
 }
 
 input,
 button,
-.icon-link {
-  height: 38px;
+.icon-link,
+.today-link {
+  height: 34px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
@@ -103,45 +110,51 @@ button,
 
 input {
   min-width: 0;
-  padding: 0 10px;
+  padding: 0 9px;
 }
 
 button,
-.icon-link {
+.icon-link,
+.today-link {
   display: inline-grid;
   place-items: center;
-  padding: 0 14px;
+  padding: 0 12px;
   text-decoration: none;
   cursor: pointer;
 }
 
 .icon-link {
   padding: 0;
-  font-size: 1.6rem;
+  font-size: 1.4rem;
   line-height: 1;
+}
+
+.today-link {
+  font-size: 0.88rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .focus-grid {
   display: grid;
-  grid-template-columns: 1fr minmax(220px, 280px);
-  gap: 14px;
+  grid-template-columns: 1fr;
+  gap: clamp(10px, 2vw, 14px);
   align-items: stretch;
 }
 
 .stats-stack {
   display: grid;
-  gap: 14px;
+  gap: clamp(10px, 2vw, 14px);
 }
 
 .stat-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(136px, 100%), 1fr));
+  gap: clamp(10px, 2vw, 14px);
 }
 
 .credit-hero,
 .stat-card,
-.today-aside,
 .history {
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -149,16 +162,16 @@ button,
 }
 
 .credit-hero {
-  min-height: 210px;
+  min-height: clamp(150px, 18vw, 210px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(220px, 320px);
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 300px);
   align-items: end;
-  gap: 22px;
-  padding: 24px;
+  gap: clamp(12px, 2.5vw, 22px);
+  padding: var(--card-pad);
 }
 
 .credit-value {
-  font-size: clamp(4rem, 14vw, 8rem);
+  font-size: clamp(2.75rem, 13vw, 7rem);
   line-height: 0.95;
   font-weight: 820;
   font-variant-numeric: tabular-nums;
@@ -167,16 +180,16 @@ button,
 
 .credit-context {
   color: var(--muted);
-  font-size: 1rem;
+  font-size: 0.92rem;
 }
 
 .budget-block {
   display: grid;
-  gap: 12px;
+  gap: 10px;
 }
 
 .budget-track {
-  height: 16px;
+  height: 14px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: #0e131c;
@@ -194,19 +207,19 @@ button,
   display: grid;
   gap: 6px;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.84rem;
 }
 
 .stat-card {
-  min-height: 112px;
+  min-height: 96px;
   display: grid;
   align-content: space-between;
-  gap: 16px;
-  padding: 18px;
+  gap: 10px;
+  padding: clamp(14px, 2vw, 18px);
 }
 
 .stat-value {
-  font-size: clamp(1.35rem, 3vw, 2.2rem);
+  font-size: clamp(1.2rem, 2.4vw, 2rem);
   line-height: 1;
   font-weight: 780;
   font-variant-numeric: tabular-nums;
@@ -255,32 +268,33 @@ button,
   color: var(--violet);
 }
 
-.today-aside {
-  display: grid;
-  align-content: space-between;
-  gap: 18px;
-  padding: 20px;
-}
-
-.aside-grid {
-  display: grid;
-  gap: 8px;
-  font-size: 1.1rem;
-  font-weight: 720;
-}
-
 .history {
   display: grid;
-  gap: 18px;
-  padding: 20px;
+  gap: clamp(10px, 2vw, 18px);
+  padding: var(--card-pad);
 }
 
 .chart {
-  min-height: 230px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(48px, 1fr));
+  gap: 10px;
+}
+
+.chart-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   align-items: end;
   gap: 8px;
+}
+
+.chart-week-header {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 760;
+  text-align: center;
+  text-transform: uppercase;
 }
 
 .chart-day {
@@ -294,7 +308,7 @@ button,
 
 .bar-track {
   position: relative;
-  min-height: 150px;
+  min-height: clamp(112px, 16vw, 150px);
   border: 1px solid var(--line);
   border-radius: 8px 8px 4px 4px;
   background: #0e131c;
@@ -325,19 +339,19 @@ button,
 }
 
 .bar-date {
-  font-size: 0.82rem;
+  font-size: 0.78rem;
 }
 
 .bar-value {
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   font-variant-numeric: tabular-nums;
 }
 
 .diagnostics {
   flex-wrap: wrap;
   border-top: 1px solid var(--line);
-  padding-top: 16px;
-  font-size: 0.9rem;
+  padding-top: 14px;
+  font-size: 0.82rem;
 }
 
 .ok {
@@ -355,7 +369,6 @@ button,
 @media (max-width: 900px) {
   main {
     align-content: start;
-    padding-top: 28px;
   }
 
   .topbar,
@@ -375,20 +388,135 @@ button,
 }
 
 @media (max-width: 560px) {
+  :root {
+    --page-x: 10px;
+    --page-y: 12px;
+    --gap: 10px;
+    --card-pad: 12px;
+  }
+
+  .topbar {
+    gap: 10px;
+  }
+
+  .eyebrow,
+  .stat-label {
+    margin-bottom: 4px;
+    font-size: 0.66rem;
+  }
+
+  h1 {
+    font-size: clamp(1.5rem, 8.5vw, 2.2rem);
+  }
+
   .date-picker {
-    grid-template-columns: 1fr;
+    width: 100%;
+    grid-template-columns: 30px minmax(0, 1fr) 30px;
+    gap: 5px;
+  }
+
+  .date-picker.has-today-link {
+    grid-template-columns: 30px minmax(0, 1fr) 30px auto;
+  }
+
+  input,
+  button,
+  .icon-link,
+  .today-link {
+    height: 32px;
+    border-radius: 7px;
+    font-size: 0.85rem;
+  }
+
+  input {
+    padding: 0 8px;
+  }
+
+  button,
+  .today-link {
+    padding: 0 10px;
   }
 
   .icon-link {
-    display: none;
+    display: inline-grid;
+    font-size: 1.25rem;
+  }
+
+  .today-link {
+    font-size: 0.78rem;
   }
 
   .stat-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .credit-hero {
+    min-height: auto;
+    gap: 12px;
+    padding: 14px;
   }
 
   .credit-value {
-    font-size: 4rem;
+    font-size: clamp(2.6rem, 14vw, 3.5rem);
+  }
+
+  .credit-context,
+  .budget-meta {
+    font-size: 0.78rem;
+  }
+
+  .budget-track {
+    height: 10px;
+  }
+
+  .stat-card {
+    min-height: 76px;
+    padding: 12px;
+  }
+
+  .stat-value {
+    font-size: clamp(1.05rem, 6vw, 1.45rem);
+  }
+
+  .section-heading p {
+    display: none;
+  }
+
+  .chart {
+    gap: 6px;
+  }
+
+  .chart-week {
+    gap: 6px;
+  }
+
+  .chart-week-header {
+    gap: 6px;
+    font-size: 0.6rem;
+  }
+
+  .chart-day {
+    gap: 5px;
+  }
+
+  .bar-track {
+    min-height: 72px;
+    border-radius: 6px 6px 3px 3px;
+  }
+
+  .bar-date {
+    font-size: 0.68rem;
+  }
+
+  .bar-value {
+    font-size: 0.64rem;
+  }
+
+  .diagnostics {
+    align-items: start;
+    gap: 8px;
+    padding-top: 10px;
+    font-size: 0.72rem;
   }
 }
 `;
