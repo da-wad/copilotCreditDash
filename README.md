@@ -4,7 +4,7 @@ A local dashboard for Copilot debug-log usage. It scans VS Code workspace storag
 
 ## Fork Differences From Parent
 
-This fork (`copilotCreditDash`) is based on `[OsetEspen/tinyCopilotUsageDash`
+This fork (`copilotCreditDash`) is based on `OsetEspen/tinyCopilotUsageDash`.
 
 Compared to the parent repository, this fork focuses on Copilot credit tracking and dashboard ergonomics:
 
