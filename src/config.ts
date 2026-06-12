@@ -77,5 +77,6 @@ export function defaultWorkspaceStorageDirs(): string[] {
     path.join(home, '.vscode-server-insiders', 'data', 'User', 'workspaceStorage'),
     path.join(home, '.config', 'Code', 'User', 'workspaceStorage'),
     path.join(home, '.config', 'Code - Insiders', 'User', 'workspaceStorage'),
+    path.join(home, 'AppData', 'Roaming', 'Code', 'User', 'workspaceStorage'),
   ];
 }
