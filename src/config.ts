@@ -11,6 +11,24 @@ function integerFromEnv(name: string, fallback: number): number {
   return Number.isFinite(value) ? value : fallback;
 }
 
+function booleanFromEnv(name: string, fallback: boolean): boolean {
+  const rawValue = process.env[name];
+  if (!rawValue) {
+    return fallback;
+  }
+
+  const normalized = rawValue.trim().toLowerCase();
+  if (['1', 'true', 'yes', 'on'].includes(normalized)) {
+    return true;
+  }
+
+  if (['0', 'false', 'no', 'off'].includes(normalized)) {
+    return false;
+  }
+
+  return fallback;
+}
+
 function expandHome(entry: string): string {
   return path.resolve(entry.replace(/^~(?=$|\/)/, os.homedir()));
 }
@@ -26,6 +44,7 @@ export const config = {
   host: process.env.HOST || '127.0.0.1',
   port: integerFromEnv('PORT', 6789),
   refreshMs: integerFromEnv('REFRESH_MS', 2000),
+  hotReload: booleanFromEnv('HOT_RELOAD', process.env.NODE_ENV !== 'production'),
   logFileName: 'main.jsonl',
   nanoAiuPerCredit: 1_000_000_000,
   usageBudget: {
@@ -52,6 +71,8 @@ export function configuredWorkspaceStorageDirs(): string[] {
 export function defaultWorkspaceStorageDirs(): string[] {
   const home = os.homedir();
   return [
+    path.join(home, 'Library', 'Application Support', 'Code', 'User', 'workspaceStorage'),
+    path.join(home, '.copilot', 'session-state'),
     path.join(home, '.vscode-server', 'data', 'User', 'workspaceStorage'),
     path.join(home, '.vscode-server-insiders', 'data', 'User', 'workspaceStorage'),
     path.join(home, '.config', 'Code', 'User', 'workspaceStorage'),

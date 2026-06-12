@@ -5,13 +5,13 @@ export const styles = `
   --surface: #111722;
   --surface-2: #161f2d;
   --line: #263244;
-  --text: #eef4ff;
-  --muted: #98a6ba;
+  --text: rgba(255, 255, 255, 0.87);
+  --muted: rgba(255, 255, 255, 0.62);
   --cyan: #67e8f9;
-  --green: #86efac;
-  --amber: #fcd34d;
+  --green: #34d399;
+  --amber: #fb923c;
   --violet: #c4b5fd;
-  --red: #fca5a5;
+  --red: #f87171;
   --page-x: clamp(12px, 3.2vw, 32px);
   --page-y: clamp(16px, 5vw, 42px);
   --gap: clamp(12px, 2.4vw, 24px);
@@ -92,6 +92,13 @@ h2 {
   align-items: center;
 }
 
+.month-picker {
+  display: grid;
+  grid-template-columns: 34px minmax(128px, 1fr) 34px;
+  gap: 6px;
+  align-items: center;
+}
+
 .date-picker.has-today-link {
   grid-template-columns: 34px minmax(128px, 1fr) 34px auto;
 }
@@ -129,6 +136,24 @@ button,
   line-height: 1;
 }
 
+.icon-link.disabled {
+  opacity: 0.45;
+  cursor: default;
+  pointer-events: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .today-link {
   font-size: 0.88rem;
   font-weight: 700;
@@ -145,6 +170,13 @@ button,
 .stats-stack {
   display: grid;
   gap: clamp(10px, 2vw, 14px);
+}
+
+.credit-row {
+  display: grid;
+  grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
+  gap: clamp(10px, 2vw, 14px);
+  align-items: stretch;
 }
 
 .stat-grid {
@@ -164,8 +196,8 @@ button,
 .credit-hero {
   min-height: clamp(150px, 18vw, 210px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(200px, 300px);
-  align-items: end;
+  grid-template-columns: 1fr;
+  align-items: stretch;
   gap: clamp(12px, 2.5vw, 22px);
   padding: var(--card-pad);
 }
@@ -178,6 +210,20 @@ button,
   overflow-wrap: anywhere;
 }
 
+.credit-day-panel,
+.credit-month-panel {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+
+.credit-month-panel {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  padding: var(--card-pad);
+}
+
 .credit-context {
   color: var(--muted);
   font-size: 0.92rem;
@@ -188,19 +234,95 @@ button,
   gap: 10px;
 }
 
+.credit-day-budget {
+  margin-top: 14px;
+  gap: 6px;
+  width: 90%;
+  min-width: 210px;
+  max-width: none;
+}
+
+.credit-month-budget {
+  margin-top: 14px;
+  gap: 6px;
+  width: 90%;
+  min-width: 210px;
+  max-width: 360px;
+}
+
+.credit-day-guide {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1;
+}
+
+.credit-day-panel.budget-under .budget-fill {
+  background: linear-gradient(180deg, #6ee7b7, var(--green));
+}
+
+.credit-day-panel.budget-near .budget-fill {
+  background: linear-gradient(180deg, #fdba74, var(--amber));
+}
+
+.credit-day-panel.budget-over .budget-fill {
+  background: linear-gradient(180deg, #fca5a5, var(--red));
+}
+
+.credit-month-panel.budget-under .budget-fill {
+  background: linear-gradient(180deg, #6ee7b7, var(--green));
+}
+
+.credit-month-panel.budget-near .budget-fill {
+  background: linear-gradient(180deg, #fdba74, var(--amber));
+}
+
+.credit-month-panel.budget-over .budget-fill {
+  background: linear-gradient(180deg, #fca5a5, var(--red));
+}
+
 .budget-track {
-  height: 14px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 18px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: #0e131c;
   overflow: hidden;
 }
 
-.budget-track span {
-  display: block;
+.budget-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
   width: var(--budget-fill);
   height: 100%;
   background: var(--green);
+}
+
+.budget-status {
+  position: relative;
+  z-index: 1;
+  font-size: 0.72rem;
+  font-weight: 760;
+  line-height: 1;
+  color: var(--text);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+}
+
+.budget-status-hover {
+  display: none;
+}
+
+@media (hover: hover) {
+  .budget-track:hover .budget-status-default {
+    display: none;
+  }
+
+  .budget-track:hover .budget-status-hover {
+    display: inline;
+  }
 }
 
 .budget-meta {
@@ -241,7 +363,7 @@ button,
 }
 
 .budget-under .bar-fill {
-  background: linear-gradient(180deg, var(--cyan), var(--green));
+  background: linear-gradient(180deg, #6ee7b7, var(--green));
 }
 
 .budget-near .credit-value,
@@ -249,9 +371,12 @@ button,
   color: var(--amber);
 }
 
-.budget-near .budget-track span,
-.budget-near .bar-fill {
+.budget-near .budget-fill {
   background: var(--amber);
+}
+
+.budget-near .bar-fill {
+  background: linear-gradient(180deg, #fdba74, var(--amber));
 }
 
 .budget-over .credit-value,
@@ -259,9 +384,12 @@ button,
   color: var(--red);
 }
 
-.budget-over .budget-track span,
-.budget-over .bar-fill {
+.budget-over .budget-fill {
   background: var(--red);
+}
+
+.budget-over .bar-fill {
+  background: linear-gradient(180deg, #fca5a5, var(--red));
 }
 
 .requests .stat-value {
@@ -306,6 +434,12 @@ button,
   text-decoration: none;
 }
 
+.chart-day-empty .bar-track,
+.chart-day-empty .bar-date,
+.chart-day-empty .bar-value {
+  visibility: hidden;
+}
+
 .bar-track {
   position: relative;
   min-height: clamp(112px, 16vw, 150px);
@@ -318,7 +452,32 @@ button,
 .bar-fill {
   position: absolute;
   inset: auto 0 0;
-  height: var(--bar-height);
+  height: var(--bar-fill-percent, var(--bar-height));
+}
+
+.bar-percent {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  font-size: 0.746rem;
+  font-weight: 760;
+  color: var(--text);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+}
+
+.bar-percent.budget-under {
+  color: #064e3b;
+}
+
+.bar-percent.budget-near {
+  color: #431407;
+}
+
+.bar-percent.budget-over {
+  color: #450a0a;
 }
 
 .chart-day.selected .bar-track {
@@ -385,6 +544,23 @@ button,
     grid-template-columns: 1fr;
     align-items: stretch;
   }
+
+  .credit-row {
+    grid-template-columns: 1fr;
+  }
+
+  .credit-day-budget {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .credit-month-budget {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+
 }
 
 @media (max-width: 560px) {
@@ -410,6 +586,12 @@ button,
   }
 
   .date-picker {
+    width: 100%;
+    grid-template-columns: 30px minmax(0, 1fr) 30px;
+    gap: 5px;
+  }
+
+  .month-picker {
     width: 100%;
     grid-template-columns: 30px minmax(0, 1fr) 30px;
     gap: 5px;
@@ -453,6 +635,10 @@ button,
   .credit-hero {
     min-height: auto;
     gap: 12px;
+    padding: 14px;
+  }
+
+  .credit-month-panel {
     padding: 14px;
   }
 
@@ -510,6 +696,10 @@ button,
 
   .bar-value {
     font-size: 0.64rem;
+  }
+
+  .bar-percent {
+    font-size: 0.58rem;
   }
 
   .diagnostics {

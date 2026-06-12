@@ -54,8 +54,8 @@ function isUsageRecord(record: JsonRecord, attrs: JsonRecord): boolean {
   ].some((value) => value !== undefined);
 }
 
-export function parseUsageRecord(line: string): UsageRecord | null {
-  const record = JSON.parse(line) as JsonRecord;
+export function parseUsageRecordValue(value: unknown): UsageRecord | null {
+  const record = asRecord(value);
   const attrs = asRecord(record.attrs);
   const timestamp = getTimestamp(record, attrs);
 
@@ -92,4 +92,8 @@ export function parseUsageRecord(line: string): UsageRecord | null {
     nanoAiu: nanoAiu || credits * config.nanoAiuPerCredit,
     requests: 1,
   };
+}
+
+export function parseUsageRecord(line: string): UsageRecord | null {
+  return parseUsageRecordValue(JSON.parse(line));
 }

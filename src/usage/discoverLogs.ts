@@ -26,11 +26,61 @@ export type DiscoveredLogs = {
   duplicateLogFiles: number;
 };
 
+async function addLogFileIfPresent(
+  logFilesByPath: Map<string, LogFileInfo>,
+  filePath: string,
+): Promise<boolean> {
+  try {
+    const stat = await fs.stat(filePath);
+    if (!stat.isFile()) {
+      return false;
+    }
+
+    if (logFilesByPath.has(filePath)) {
+      return true;
+    }
+
+    logFilesByPath.set(filePath, { filePath, size: stat.size, mtimeMs: stat.mtimeMs });
+    return false;
+  } catch (error) {
+    return false;
+  }
+}
+
+async function findCliSessionLogs(sessionStateDir: string, logFilesByPath: Map<string, LogFileInfo>): Promise<number> {
+  let duplicateLogFiles = 0;
+  let sessionEntries;
+  try {
+    sessionEntries = await fs.readdir(sessionStateDir, { withFileTypes: true });
+  } catch (error) {
+    return duplicateLogFiles;
+  }
+
+  for (const sessionEntry of sessionEntries) {
+    if (!sessionEntry.isDirectory()) {
+      continue;
+    }
+
+    const eventsLog = path.join(sessionStateDir, sessionEntry.name, 'events.jsonl');
+    const isDuplicate = await addLogFileIfPresent(logFilesByPath, eventsLog);
+    if (isDuplicate) {
+      duplicateLogFiles += 1;
+    }
+  }
+
+  return duplicateLogFiles;
+}
+
 export async function findMainLogs(workspaceStorageDirs: string[]): Promise<DiscoveredLogs> {
   const logFilesByPath = new Map<string, LogFileInfo>();
   let duplicateLogFiles = 0;
 
   for (const workspaceStorageDir of workspaceStorageDirs) {
+    if (path.basename(workspaceStorageDir) === 'session-state') {
+      duplicateLogFiles += await findCliSessionLogs(workspaceStorageDir, logFilesByPath);
+      continue;
+    }
+
     let workspaceEntries;
     try {
       workspaceEntries = await fs.readdir(workspaceStorageDir, { withFileTypes: true });
@@ -57,20 +107,28 @@ export async function findMainLogs(workspaceStorageDirs: string[]): Promise<Disc
         }
 
         const mainLog = path.join(debugLogsDir, sessionEntry.name, config.logFileName);
-        try {
-          const stat = await fs.stat(mainLog);
-          if (!stat.isFile()) {
-            continue;
-          }
+        const isDuplicate = await addLogFileIfPresent(logFilesByPath, mainLog);
+        if (isDuplicate) {
+          duplicateLogFiles += 1;
+        }
+      }
 
-          if (logFilesByPath.has(mainLog)) {
-            duplicateLogFiles += 1;
-            continue;
-          }
+      const chatSessionsDir = path.join(workspaceStorageDir, workspaceEntry.name, 'chatSessions');
+      try {
+        sessionEntries = await fs.readdir(chatSessionsDir, { withFileTypes: true });
+      } catch (error) {
+        continue;
+      }
 
-          logFilesByPath.set(mainLog, { filePath: mainLog, size: stat.size, mtimeMs: stat.mtimeMs });
-        } catch (error) {
-          // A session can be created before main.jsonl appears.
+      for (const sessionEntry of sessionEntries) {
+        if (!sessionEntry.isFile() || !sessionEntry.name.endsWith('.jsonl')) {
+          continue;
+        }
+
+        const chatSessionLog = path.join(chatSessionsDir, sessionEntry.name);
+        const isDuplicate = await addLogFileIfPresent(logFilesByPath, chatSessionLog);
+        if (isDuplicate) {
+          duplicateLogFiles += 1;
         }
       }
     }
